@@ -1,40 +1,35 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
-
-import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
-import { AuthProvider } from "@/context/auth-provider";
+import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
 import { Toaster } from "sonner";
-import ToastListener from "@/components/toast-listener";
-import { Suspense } from "react";
+import { ServiceWorker } from "@/components/service-worker";
+import "./globals.css";
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
+export const metadata: Metadata = {
+  title: { default: "Lenlis", template: "%s · Lenlis" },
+  description: "Simple lists you can share, edit together, and use offline.",
+  applicationName: "Lenlis",
+  appleWebApp: { capable: true, title: "Lenlis", statusBarStyle: "default" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+};
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+};
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
-    >
+    <html lang="en" className={GeistSans.variable}>
       <body>
-        <AuthProvider>
-          <ThemeProvider>
-            <Toaster />
-            <Suspense><ToastListener /></Suspense>
-            {children}
-          </ThemeProvider>
-        </AuthProvider>
+        {children}
+        <Toaster position="top-center" />
+        <ServiceWorker />
       </body>
     </html>
-  )
+  );
 }
