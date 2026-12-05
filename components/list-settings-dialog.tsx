@@ -28,6 +28,13 @@ export function ListSettingsDialog({ list, open, onOpenChange }: { list: List; o
           </span>
           <Switch checked={list.showCheckboxes} onCheckedChange={(v) => rep?.mutate.updateList({ id: list.id, showCheckboxes: v })} />
         </label>
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block text-sm font-medium">Quantities</span>
+            <span className="block text-sm text-muted-foreground">Show a quantity input next to each item.</span>
+          </span>
+          <Switch checked={list.showQuantity} onCheckedChange={(v) => rep?.mutate.updateList({ id: list.id, showQuantity: v })} />
+        </label>
       </DialogContent>
     </Dialog>
   );

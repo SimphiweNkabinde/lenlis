@@ -6,6 +6,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { sql } from "@/lib/server/db";
 import { getUser } from "@/lib/supabase/server";
 import { CopyListButton } from "./copy-button";
+import { cn } from "@/lib/utils";
+import ListMetrics from "@/components/list-metrics";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +27,7 @@ export default async function SharedListPage({ params }: Props) {
 
   const user = await getUser();
   const [list] = await sql`
-    select l.id, l.title, l.is_private, l.show_checkboxes, l.owner_id, p.name as owner_name,
+    select l.id, l.title, l.is_private, l.show_checkboxes, l.show_quantity, l.owner_id, p.name as owner_name,
       ${user ? sql`l.owner_id = ${user.id} or exists (select 1 from list_members m where m.list_id = l.id and m.user_id = ${user.id} and not m.deleted)` : sql`false`} as has_access
     from lists l join profiles p on p.id = l.owner_id
     where l.id = ${id} and not l.deleted`;
@@ -54,7 +56,7 @@ export default async function SharedListPage({ params }: Props) {
     );
   }
 
-  const items = await sql`select id, text, checked from items where list_id = ${id} and not deleted order by sort_key collate "C", id`;
+  const items = await sql`select id, text, checked, quantity from items where list_id = ${id} and not deleted order by sort_key collate "C", id`;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-4 py-4">
@@ -67,18 +69,32 @@ export default async function SharedListPage({ params }: Props) {
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">This list is empty.</p>
       ) : (
-        <ul className="flex flex-col">
-          {items.map((i) => (
-            <li key={i.id} className="flex items-start gap-3 border-b py-2.5 text-sm">
-              {list.show_checkboxes && (
-                <span aria-hidden className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${i.checked ? "border-primary bg-primary text-primary-foreground" : "border-input"}`}>
-                  {i.checked && <svg viewBox="0 0 12 12" className="size-3"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
-                </span>
-              )}
-              <span className={list.show_checkboxes && i.checked ? "text-muted-foreground line-through" : ""}>{i.text}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ListMetrics
+            showCheckboxes={list.show_checkboxes}
+            showQuantity={list.show_quantity}
+            totalItems={items.length}
+            checkedItems={items.filter(i => i.checked).length}
+            totalQuantity={items.reduce((sum, item) => sum + Number(item.quantity), 0)}
+            checkedQuantity={items.filter(i => i.checked).reduce((sum, item) => sum + Number(item.quantity), 0)}
+
+          />
+          <ul className="flex flex-col">
+            {items.map((i) => (
+              <li key={i.id} className="flex items-start gap-3 border-b py-2.5 text-sm">
+                {list.show_checkboxes && (
+                  <span aria-hidden className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${i.checked ? "border-primary bg-primary text-primary-foreground" : "border-input"}`}>
+                    {i.checked && <svg viewBox="0 0 12 12" className="size-3"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                  </span>
+                )}
+                <span className={cn(list.show_checkboxes && i.checked ? "text-muted-foreground line-through" : "", " flex-auto")}>{i.text}</span>
+                {list.show_quantity && (
+                  <span className={list.show_checkboxes && i.checked ? "text-muted-foreground line-through" : ""}>{i.quantity}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </main>
   );

@@ -12,8 +12,9 @@ export type List = {
   showCheckboxes: boolean;
   sortKey: string;
   myRole: Role;
+  showQuantity: boolean;
 };
-export type Item = { id: string; listId: string; text: string; checked: boolean; sortKey: string };
+export type Item = { id: string; listId: string; text: string; checked: boolean; sortKey: string, quantity: number | null };
 export type Member = {
   listId: string;
   userId: string;

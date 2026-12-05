@@ -75,7 +75,8 @@ export const serverMutators: { [K in MutatorName]: (ctx: Ctx, args: MutatorArgs[
     await ctx.tx`update lists set
         title = coalesce(${a.title ?? null}::text, title),
         is_private = coalesce(${a.isPrivate ?? null}::boolean, is_private),
-        show_checkboxes = coalesce(${a.showCheckboxes ?? null}::boolean, show_checkboxes)
+        show_checkboxes = coalesce(${a.showCheckboxes ?? null}::boolean, show_checkboxes),
+        show_quantity = coalesce(${a.showQuantity ?? null}::boolean, show_quantity)
       where id = ${a.id}`;
     ctx.touchedLists.add(a.id);
   },
@@ -99,7 +100,9 @@ export const serverMutators: { [K in MutatorName]: (ctx: Ctx, args: MutatorArgs[
     const listId = await itemList(ctx, a.id);
     if (!listId || !canEdit(await listRole(ctx, listId))) return;
     await ctx.tx`update items set text = coalesce(${a.text ?? null}::text, text),
-                 checked = coalesce(${a.checked ?? null}::boolean, checked) where id = ${a.id}`;
+                 checked = coalesce(${a.checked ?? null}::boolean, checked),
+                 quantity = coalesce(${a.quantity ?? null}::numeric, quantity)
+                  where id = ${a.id}`;
     ctx.touchedLists.add(listId);
   },
   async moveItem(ctx, a) {

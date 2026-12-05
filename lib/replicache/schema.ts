@@ -16,12 +16,13 @@ export const mutationSchemas = {
     title: z.string().trim().max(200).optional(),
     isPrivate: z.boolean().optional(),
     showCheckboxes: z.boolean().optional(),
+    showQuantity: z.boolean().optional(),
   }),
   moveList: z.object({ id, folderId: id.nullable(), sortKey }),
   deleteList: z.object({ id }),
 
-  createItem: z.object({ id, listId: id, text: z.string().max(2000), sortKey }),
-  updateItem: z.object({ id, text: z.string().max(2000).optional(), checked: z.boolean().optional() }),
+  createItem: z.object({ id, listId: id, text: z.string().max(2000), sortKey, quantity: z.number().min(0).optional() }),
+  updateItem: z.object({ id, text: z.string().max(2000).optional(), checked: z.boolean().optional(), quantity: z.number().min(0).optional() }),
   moveItem: z.object({ id, sortKey }),
   deleteItem: z.object({ id }),
 

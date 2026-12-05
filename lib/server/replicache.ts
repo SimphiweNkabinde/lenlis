@@ -7,7 +7,7 @@ import { mutationSchemas, type MutatorName } from "@/lib/replicache/schema";
 import { poke, usersForLists } from "./poke";
 import { keys } from "@/lib/types";
 
-export class ForbiddenError extends Error {}
+export class ForbiddenError extends Error { }
 
 type Entry = { version: number; value: ReadonlyJSONValue };
 type Cookie = { order: number; cvrID: string };
@@ -126,7 +126,7 @@ async function loadVisible(tx: postgres.TransactionSql, userId: string) {
   }
 
   const lists = await tx`
-    select l.id, l.owner_id, l.folder_id, l.title, l.is_private, l.show_checkboxes, l.sort_key,
+    select l.id, l.owner_id, l.folder_id, l.title, l.is_private, l.show_checkboxes, l.show_quantity, l.sort_key,
            m.permission, greatest(l.version, coalesce(m.version, 0)) as version
     from lists l
     left join list_members m on m.list_id = l.id and m.user_id = ${userId} and not m.deleted
@@ -140,15 +140,16 @@ async function loadVisible(tx: postgres.TransactionSql, userId: string) {
       title: l.title,
       isPrivate: l.is_private,
       showCheckboxes: l.show_checkboxes,
+      showQuantity: l.show_quantity,
       sortKey: l.sort_key,
       myRole: owner ? "owner" : l.permission,
     });
   }
 
   for (const i of await tx`
-    select id, list_id, text, checked, sort_key, version from items
+    select id, list_id, text, checked, quantity, sort_key, version from items
     where not deleted and list_id in (select visible_list_ids(${userId}))`) {
-    put(keys.item(i.list_id, i.id), i.version, { id: i.id, listId: i.list_id, text: i.text, checked: i.checked, sortKey: i.sort_key });
+    put(keys.item(i.list_id, i.id), i.version, { id: i.id, listId: i.list_id, text: i.text, checked: i.checked, quantity: i.quantity, sortKey: i.sort_key });
   }
 
   for (const m of await tx`
