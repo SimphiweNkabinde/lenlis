@@ -20,6 +20,8 @@ import { ShareDialog } from "@/components/share-dialog";
 import { useItems, useList } from "@/lib/replicache/hooks";
 import type { Item, List } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Input as BaseUIInput } from "@base-ui/react";
+import ListMetrics from "./list-metrics";
 
 export function ListView() {
   const id = useSearchParams().get("id") ?? "";
@@ -172,6 +174,14 @@ function ListEditor({ list }: { list: List }) {
           )}
           {!isOwner && <span>{canEdit ? "You can edit" : "View only"}</span>}
         </p>
+        <ListMetrics
+          showCheckboxes={list.showCheckboxes}
+          showQuantity={list.showQuantity}
+          totalItems={items.length}
+          checkedItems={items.filter(i => i.checked).length}
+          totalQuantity={items.reduce((sum, item) => sum + Number(item.quantity), 0)}
+          checkedQuantity={items.filter(i => i.checked).reduce((sum, item) => sum + Number(item.quantity), 0)}
+        />
       </div>
 
       {items.length === 0 ? (
@@ -292,6 +302,19 @@ function SortableRow({ item, list, canEdit }: { item: Item; list: List; canEdit:
         />
       ) : (
         <p className={cn("min-h-8 flex-1 px-2 py-1 text-sm break-words", list.showCheckboxes && item.checked && "text-muted-foreground line-through")}>{item.text}</p>
+      )}
+      {list.showQuantity && (
+        <div className="flex h-8 items-center">
+          <BaseUIInput
+            defaultValue={item.quantity ? item.quantity : ""}
+            type="number"
+            className={"flex h-6 w-20 px-2 py-1 shrink-0 items-center justify-center rounded-md border border-input outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 data-[disabled]:opacity-50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"}
+            onValueChange={(v) => rep?.mutate.updateItem({ id: item.id, quantity: Number(v) })}
+            checked={item.checked}
+            disabled={!canEdit}
+            aria-label="item quantity"
+          />
+        </div>
       )}
       {canEdit && (
         <Button

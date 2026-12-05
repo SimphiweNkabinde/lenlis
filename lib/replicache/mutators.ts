@@ -27,7 +27,7 @@ export function makeMutators(userId: string) {
       const root = folders.find((f) => f.id === a.id);
       if (!root) return;
       const doomed = new Set([a.id]);
-      for (let grew = true; grew; ) {
+      for (let grew = true; grew;) {
         grew = false;
         for (const f of folders) {
           if (f.parentId && doomed.has(f.parentId) && !doomed.has(f.id)) {
@@ -50,6 +50,7 @@ export function makeMutators(userId: string) {
         title: a.title,
         isPrivate: false,
         showCheckboxes: true,
+        showQuantity: false,
         sortKey: a.sortKey,
         myRole: "owner",
       } satisfies List);
@@ -65,6 +66,7 @@ export function makeMutators(userId: string) {
         title: a.title ?? l.title,
         isPrivate: a.isPrivate ?? l.isPrivate,
         showCheckboxes: a.showCheckboxes ?? l.showCheckboxes,
+        showQuantity: a.showQuantity ?? l.showQuantity,
       });
     },
     async moveList(tx: WriteTransaction, a: MutatorArgs["moveList"]) {
@@ -82,12 +84,12 @@ export function makeMutators(userId: string) {
 
     async createItem(tx: WriteTransaction, a: MutatorArgs["createItem"]) {
       if (!canEdit(await get<List>(tx, keys.list(a.listId)))) return;
-      await tx.set(keys.item(a.listId, a.id), { id: a.id, listId: a.listId, text: a.text, checked: false, sortKey: a.sortKey } satisfies Item);
+      await tx.set(keys.item(a.listId, a.id), { id: a.id, listId: a.listId, text: a.text, checked: false, quantity: null, sortKey: a.sortKey } satisfies Item);
     },
     async updateItem(tx: WriteTransaction, a: MutatorArgs["updateItem"]) {
       const found = await findItem(tx, a.id);
       if (!found || !canEdit(await get<List>(tx, keys.list(found.item.listId)))) return;
-      await tx.set(found.key, { ...found.item, text: a.text ?? found.item.text, checked: a.checked ?? found.item.checked });
+      await tx.set(found.key, { ...found.item, text: a.text ?? found.item.text, checked: a.checked ?? found.item.checked, quantity: a.quantity ?? found.item.quantity });
     },
     async moveItem(tx: WriteTransaction, a: MutatorArgs["moveItem"]) {
       const found = await findItem(tx, a.id);
